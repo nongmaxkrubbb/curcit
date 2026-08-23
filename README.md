@@ -1,249 +1,244 @@
-# ชีทสรุปเข้าห้องสอบ — วงจรไฟฟ้ากระแสตรง
-### (Ohm's Law / Series / Parallel / Series-Parallel / KVL / KCL)
+# การทำงานร่วมกันด้วย Git และ Branching — ระบบจัดการพนักงาน (employee-system)
+
+โจทย์นี้ให้ฝึกใช้ Git แบบแยก Branch ต่อฟีเจอร์ (Feature Branch Workflow) แล้ว merge กลับเข้า `main` โดยแต่ละฟีเจอร์คือฟังก์ชัน Python หนึ่งตัว ด้านล่างคือขั้นตอนทั้งหมดตั้งแต่สร้าง repo จนถึงตรวจผลลัพธ์
 
 ---
 
+## 1. สร้าง Repository
+
+```bash
+mkdir employee-system
+cd employee-system
+git init
+echo "# employee-system" > README.md
+git add README.md
+git commit -m "initial commit: setup repo and readme"
 ```
-ตัวอย่าง:
-   ┌──[R1]──┐
-E──┤        ├──[R3]──┐
-   └──[R2]──┘        │
-   (R1,R2ขนานกัน)   (R3 อนุกรมกับกลุ่มขนาน)
-```
-วิธีอ่าน: ลากจากขาบนของ R1 ไปทางซ้าย ไปเจอขาบนของ R2 โดยไม่ผ่านอุปกรณ์ → R1//R2 ขนานกัน
-ส่วน R3 อยู่คนละช่วง มีแค่เส้นเดียวไม่มีทางแยก → อนุกรมกับกลุ่มขนานนั้น
+
+จุดนี้จะได้ commit แรกบน branch `main` (ตรงกับ `1958cc2 initial commit: setup repo and readme` ใน log ตัวอย่าง)
 
 ---
 
-## 1. กฎของโอห์ม (Ohm's Law)
+## 2. สร้างและทำงานใน Branch แต่ละฟีเจอร์
 
-```
-        E
-   R = ---        E = IR        I = E/R
-        I
-```
-R = ความต้านทาน (Ω) | E = แรงดันไฟฟ้า (V) | I = กระแสไฟฟ้า (A)
+โจทย์กำหนดให้มี 3 ฟีเจอร์ แยกคนละไฟล์ คนละ branch:
 
-> **ทำไมสูตรนี้สำคัญที่สุด:** ทุกสูตรในชีทนี้ (voltage divider, current divider, KVL, KCL) สุดท้ายก็สลายกลับมาเป็น V=IR ทั้งหมด แค่จัดรูปให้ใช้เร็วขึ้นเฉยๆ ถ้าจำ V=IR แม่นตัวเดียว ต่อให้ลืมสูตรอื่น ก็ยังไล่หาคำตอบได้เสมอ
+| Branch | ไฟล์ | หน้าที่ |
+|---|---|---|
+| `feature/add_employee` | `add_employee.py` | เพิ่มพนักงาน |
+| `feature/remove_employee` | `remove_employee.py` | ลบพนักงาน |
+| `feature/search_employee` | `search_employee.py` | ค้นหาพนักงาน |
+
+### 2.1 feature/add_employee
+
+```bash
+git checkout -b feature/add_employee
+```
+
+สร้างไฟล์ `add_employee.py`:
+
+```python
+# add_employee.py
+def add_employee(employees, name):
+    employees.append(name)
+    return employees
+```
+
+commit ด้วยข้อความตาม convention (`feat: ...`):
+
+```bash
+git add add_employee.py
+git commit -m "feat: add add_employee functionality"
+```
+
+กลับไป merge เข้า `main`:
+
+```bash
+git checkout main
+git merge feature/add_employee
+```
+
+### 2.2 feature/remove_employee
+
+```bash
+git checkout -b feature/remove_employee
+```
+
+สร้างไฟล์ `remove_employee.py`:
+
+```python
+# remove_employee.py
+def remove_employee(employees, name):
+    if name in employees:
+        employees.remove(name)
+    return employees
+```
+
+commit และ merge:
+
+```bash
+git add remove_employee.py
+git commit -m "feat: add remove_employee functionality"
+git checkout main
+git merge feature/remove_employee
+```
+
+### 2.3 feature/search_employee
+
+```bash
+git checkout -b feature/search_employee
+```
+
+สร้างไฟล์ `search_employee.py`:
+
+```python
+# search_employee.py
+def search_employee(employees, name):
+    return name in employees
+```
+
+commit และ merge:
+
+```bash
+git add search_employee.py
+git commit -m "feat: add search_employee functionality"
+git checkout main
+git merge feature/search_employee
+```
+
+> **หลักการ commit message**: ใช้ convention รูปแบบ `feat: <อธิบายสั้น ๆ ว่าเพิ่มอะไร>` เพื่อให้ดูจาก log แล้วเข้าใจได้ทันทีว่าแต่ละ commit ทำอะไร โดยไม่ต้องเปิดโค้ดดู
 
 ---
 
-## 2. วงจรอนุกรม (Series Circuit)
+## 3. สร้าง main.py รวมทุกฟังก์ชัน
 
+หลัง merge ครบทั้ง 3 branch เข้ามาที่ `main` แล้ว ให้สร้างไฟล์ `main.py` ที่ import ฟังก์ชันจากแต่ละไฟล์มาทดสอบใช้งานจริง:
+
+```python
+# main.py
+from add_employee import add_employee
+from remove_employee import remove_employee
+from search_employee import search_employee
+
+employees = []
+employees = add_employee(employees, "Alice")
+employees = add_employee(employees, "Bob")
+employees = remove_employee(employees, "Alice")
+
+print(search_employee(employees, "Bob"))    # Output: True
+print(search_employee(employees, "Alice"))  # Output: False
 ```
-   E ──[R1]──[R2]──[R3]── กลับเข้า E
-       กระแสไหลทางเดียว เท่ากันทุกจุด
-```
 
-| หัวข้อ | สูตร |
-|---|---|
-| ความต้านทานรวม | R_T = R1 + R2 + R3 + ... |
-| กระแส | I_T = I1 = I2 = I3 (เท่ากันทุกตัว) |
-| แรงดัน | E = V1 + V2 + V3 (รวมกันเท่ากับแหล่งจ่าย) |
-| ตัวหารแรงดัน (Voltage Divider) | **Vn = E × (Rn / R_T)** |
+commit ไฟล์นี้บน `main` เลย (ไม่ต้องแยก branch เพราะเป็นไฟล์รวมผลลัพธ์):
 
-> **ทำไม I เท่ากันทุกตัว:** เพราะมีเส้นทางเดียวให้กระแสไหล ไม่มีทางแยกให้กระแสหนีไปไหน เหมือนน้ำไหลในท่อเส้นเดียว ปริมาณน้ำที่จุดไหนก็เท่ากันหมด
-> **ทำไม V ไม่เท่ากัน:** เพราะ R แต่ละตัว "กิน" แรงดันไปตามสัดส่วนความต้านทานของมัน (R มาก กินแรงดันมาก) — นี่คือที่มาของสูตรตัวหารแรงดัน Vn = E×(Rn/R_T)
-
-### ตัวอย่างโจทย์ 1 — วงจรอนุกรมล้วน
-โจทย์: E = 25V, R1=330Ω, R2=470Ω, R3=1kΩ, R4=2.2kΩ ต่ออนุกรมกันหมด หา I และ V แต่ละตัว
-
-```
-วิธีทำ:
-1) R_T = 330+470+1000+2200 = 4000 Ω
-2) I = E/R_T = 25/4000 = 6.25 mA   (ไหลเท่ากันทุกตัว)
-3) V_R1 = I×R1 = 0.00625×330   = 2.06 V
-   V_R2 = I×R2 = 0.00625×470   = 2.94 V
-   V_R3 = I×R3 = 0.00625×1000  = 6.25 V
-   V_R4 = I×R4 = 0.00625×2200  = 13.75 V
-4) เช็ค (KVL): V_R1+V_R2+V_R3+V_R4 = 25 V ✓ = E พอดี
+```bash
+git add main.py
+git commit -m "feat: add main functionality"
 ```
 
 ---
 
-## 3. วงจรขนาน (Parallel Circuit)
+## 4. รันและตรวจผลลัพธ์
 
-```
-        ┌──[R1]──┐
-   E ───┤        ├─── กลับเข้า E
-        └──[R2]──┘
-   ทุกตัวมีแรงดันเท่ากัน = E, กระแสแยกกันไหล
+```bash
+python main.py
 ```
 
-| หัวข้อ | สูตร |
-|---|---|
-| ความต้านทานรวม (2 ตัว) | R_T = (R1×R2)/(R1+R2) |
-| ความต้านทานรวม (n ตัว) | 1/R_T = 1/R1 + 1/R2 + ... + 1/Rn |
-| แรงดัน | E = V1 = V2 = V3 (เท่ากันทุกตัว) |
-| กระแส | I_T = I1 + I2 + I3 (รวมกันเท่ากับกระแสรวม) |
-| ตัวหารกระแส (Current Divider) | **In = I_T × (R_T / Rn)** |
-
-> **ทำไม V เท่ากันทุกตัว:** เพราะขาทั้งสองข้างของ R ทุกตัวต่อกับ node เดียวกัน (ดูหัวข้อ 0) แรงดันระหว่าง 2 จุดเดียวกันย่อมเท่ากันเสมอ ไม่ว่าจะวัดผ่าน R ตัวไหน
-> **ทำไม R_T ยิ่งขนานยิ่งน้อยลง:** เพราะยิ่งมี R ขนานมาก ยิ่งเหมือนเปิด "ทางให้กระแสไหลผ่านได้หลายเส้น" กระแสไหลสะดวกขึ้น → ความต้านทานรวมของระบบจึงลดลง (R_T จะน้อยกว่า R ตัวที่เล็กที่สุดในกลุ่มเสมอ — ใช้เช็คคำตอบได้)
-
-### ตัวอย่างโจทย์ 2 — วงจรขนาน + ตัวหารกระแส
-โจทย์: E = 25V, R1=330Ω ขนาน R2=470Ω จงหา I_T, I1, I2
+ผลลัพธ์ที่ควรได้:
 
 ```
-วิธีทำ (วิธีตรง — ใช้ V เท่ากับ E ทุกสาย):
-1) I1 = E/R1 = 25/330 ≈ 0.0758 A = 75.8 mA
-   I2 = E/R2 = 25/470 ≈ 0.0532 A = 53.2 mA
-2) รวมตาม KCL: I_T = I1 + I2 = 75.8 + 53.2 ≈ 129 mA
+True
+False
+```
 
-เช็คด้วยวิธี R_T:
-3) R_T = (330×470)/(330+470) = 155100/800 ≈ 193.9 Ω
-4) I_T = E/R_T = 25/193.9 ≈ 129 mA ✓ ตรงกัน
+**อธิบายว่าทำไมได้ผลนี้:**
+- `add_employee` เพิ่ม "Alice" แล้ว "Bob" เข้า list → `["Alice", "Bob"]`
+- `remove_employee` ลบ "Alice" ออก → เหลือ `["Bob"]`
+- `search_employee(employees, "Bob")` → `"Bob"` อยู่ใน list → `True`
+- `search_employee(employees, "Alice")` → `"Alice"` ถูกลบไปแล้ว ไม่อยู่ใน list → `False`
+
+---
+
+## 5. ตรวจสอบประวัติด้วย git log --graph
+
+```bash
+git log --graph --oneline --all
+```
+
+ผลลัพธ์ที่ควรได้ (รูปแบบเดียวกับตัวอย่างในโจทย์):
+
+```
+* 0f942c8 (HEAD -> main) feat: add main functionality
+*   2587fe Merge branch 'feature/search_employee'
+|\
+| * 251f8de (feature/search_employee) feat: add search_employee functionality
+|/
+*   6654b7f Merge branch 'feature/remove_employee'
+|\
+| * 1c985a1 (feature/remove_employee) feat: add remove_employee functionality
+|/
+*   f1c76c7 Merge branch 'feature/add_employee'
+|\
+| * e26fd8b (feature/add_employee) feat: add add_employee functionality
+|/
+* 1958cc2 initial commit: setup repo and readme
+```
+
+**อ่านกราฟนี้ยังไง:**
+- แต่ละ `*` คือ 1 commit
+- เส้นที่แตกออกไปด้านข้าง (`|\` ... `|/`) คือช่วงที่ branch แยกออกจาก `main` แล้ว merge กลับเข้ามา
+- ลำดับจากล่างขึ้นบน = ลำดับเวลา: initial commit → merge add_employee → merge remove_employee → merge search_employee → เพิ่ม main.py
+
+---
+
+## 6. สรุปคำสั่งทั้งหมด (เรียงตามลำดับ)
+
+```bash
+# 1) สร้าง repo
+mkdir employee-system && cd employee-system
+git init
+echo "# employee-system" > README.md
+git add README.md
+git commit -m "initial commit: setup repo and readme"
+
+# 2) feature/add_employee
+git checkout -b feature/add_employee
+# สร้าง add_employee.py แล้ว
+git add add_employee.py
+git commit -m "feat: add add_employee functionality"
+git checkout main
+git merge feature/add_employee
+
+# 3) feature/remove_employee
+git checkout -b feature/remove_employee
+# สร้าง remove_employee.py แล้ว
+git add remove_employee.py
+git commit -m "feat: add remove_employee functionality"
+git checkout main
+git merge feature/remove_employee
+
+# 4) feature/search_employee
+git checkout -b feature/search_employee
+# สร้าง search_employee.py แล้ว
+git add search_employee.py
+git commit -m "feat: add search_employee functionality"
+git checkout main
+git merge feature/search_employee
+
+# 5) main.py
+# สร้าง main.py แล้ว
+git add main.py
+git commit -m "feat: add main functionality"
+
+# 6) ตรวจผลลัพธ์
+python main.py
+git log --graph --oneline --all
 ```
 
 ---
 
-## 4. วงจรอนุกรม–ขนาน (Series-Parallel / วงจรผสม)
+## สิ่งที่ต้องส่ง (ตามโจทย์)
 
-```
-        ┌──[R1]──┐
-   E ───┤        ├───[R3]─── กลับเข้า E
-        └──[R2]──┘
-   ขั้นตอน: ยุบวงจรขนานให้เหลือ R ตัวเดียวก่อน แล้วคิดเป็นอนุกรม
-```
-
-**หลักคิด:** ยุบส่วนขนานในสุดก่อนเสมอ (จากในสุดไปนอกสุด) แล้วรวมกับตัวที่อนุกรมอยู่ จะได้ R_T สุดท้าย
-
-> **ทำไมต้องยุบขนานก่อน:** สูตร V=IR ใช้ได้ตรงๆ กับ "ตัวต้านทานตัวเดียว" เท่านั้น ถ้ายังมีกลุ่มขนานค้างอยู่ เราไม่รู้ว่ากระแสจะแยกไปเท่าไหร่ในแต่ละสาย เลยคำนวณทั้งวงจรทีเดียวไม่ได้ — วิธีแก้คือ "แสร้งทำ" ว่ากลุ่มขนานทั้งกลุ่มคือ R ตัวเดียว (R_A) ไปก่อน คิดกับ R_T ทั้งวงจรให้จบ ได้ I_T กับ V ของกลุ่มนั้นแล้ว **ค่อยย้อนกลับไปแกะ** ว่าในกลุ่มขนานนั้นกระแสแยกยังไง (นี่คือเหตุผลที่ทุกตัวอย่างข้างล่างมี 2 ขา: "ยุบไปข้างหน้า" แล้ว "แกะย้อนกลับ")
-
-### ตัวอย่างโจทย์ 3 — วงจรผสม (แบบข้อสอบใบงานที่ 3)
-โจทย์: E = 20V, R1=330Ω ขนาน R2=470Ω แล้วอนุกรมกับ R3=1kΩ หา R_T, I_T, V และ I แต่ละตัว
-
-```
-วิธีทำ:
-1) ยุบขนาน:  R_A = (R1×R2)/(R1+R2) = (330×470)/800 ≈ 193.9 Ω
-2) รวมอนุกรม: R_T = R_A + R3 = 193.9 + 1000 = 1193.9 Ω
-3) หา I_T (ไหลผ่าน R3 เต็มค่า เพราะ R3 อนุกรมอยู่):
-   I_T = E/R_T = 20/1193.9 ≈ 16.75 mA
-4) V ตกคร่อม R3:
-   V_R3 = I_T × R3 = 0.01675×1000 ≈ 16.75 V
-5) V ตกคร่อมส่วนขนาน (R1=R2 มี V เท่ากัน):
-   V_A = E - V_R3 = 20 - 16.75 = 3.25 V  →  V_R1 = V_R2 = 3.25 V
-6) กระแสแยกแต่ละสาย:
-   I_R1 = V_A/R1 = 3.25/330 ≈ 9.85 mA
-   I_R2 = V_A/R2 = 3.25/470 ≈ 6.91 mA
-   เช็ค: I_R1+I_R2 ≈ I_T ✓ (9.85+6.91 ≈ 16.75)
-```
-
----
-
-## 5. กฎแรงดันไฟฟ้าของเคอร์ชอฟฟ์ (KVL)
-
-> **"ผลรวมของแรงดันไฟฟ้าในวงจรปิดใดๆ มีค่าเท่ากับศูนย์"**
-
-```
-สมมติกระแส I ไหลออกจากขั้วบวกของแหล่งจ่าย
-เขียนสมการ:  -E + IR1 + IR2 + ... = 0
-             →  E = ΣIR  (ผลรวม V ตกคร่อม = E)
-```
-
-### ตัวอย่างโจทย์ 4 — ใช้ KVL หาค่า
-โจทย์: (ใช้ตัวอย่างโจทย์ 1 ซ้ำ — วงจรอนุกรม E=25V, R1..R4)
-
-```
-วิธีทำ (เขียนสมการ KVL รอบลูป):
--E + IR1 + IR2 + IR3 + IR4 = 0
-→ I = E / (R1+R2+R3+R4) = 25/4000 = 6.25 mA
-(ขั้นต่อไปเหมือนตัวอย่างโจทย์ 1 — ใช้เช็คว่า ΣV = E เสมอ)
-```
-**สรุปใช้ตอนสอบ:** KVL = เครื่องมือเช็กคำตอบ (ผลรวม V ทุกตัวในลูป ต้องเท่ากับ E เสมอ)
-
----
-
-## 6. กฎกระแสไฟฟ้าของเคอร์ชอฟฟ์ (KCL)
-
-### 6.0 "โหนด (Node)" คืออะไร — ต้องรู้ก่อนเข้าใจ KCL
-*(เพิ่มใหม่)*
-
-**โหนด = จุดในวงจรที่มีสายไฟมาบรรจบกันตั้งแต่ 3 เส้นขึ้นไป** (จุดที่กระแสมีทางเลือกว่าจะไหลไปทางไหน)
-- ถ้ามีแค่ 2 เส้นมาเจอกัน → ไม่ใช่โหนด (แค่จุดต่อสายธรรมดา กระแสไม่มีทางแยก)
-- ถ้ามี 3 เส้นขึ้นไป → เป็นโหนด (กระแสต้อง "ตัดสินใจ" ว่าจะไปทางไหน) → **ใช้ KCL ที่จุดนี้ได้**
-
-> **ทำไม KCL ถึงจริงเสมอ:** อิเล็กตรอนไม่หายไปไหนและไม่ถูกสร้างขึ้นเองที่โหนด (กฎอนุรักษ์ประจุ) ดังนั้นกระแสที่ไหล "เข้า" จุดนั้นต่อวินาที ต้อง "ออก" เท่ากันพอดีเสมอ เหมือนน้ำที่ไหลเข้าสามแยกท่อ ปริมาณที่เข้าต้องเท่ากับที่ไหลออกรวมทุกท่อ
-
-> **"ผลรวมของกระแสที่ไหลเข้าและไหลออก ณ จุดโหนดใดๆ มีค่าเท่ากับศูนย์"**
-
-```
-         I (เข้าโหนด A)
-              │
-    ┌─────────┼─────────┐
-   I1        I2        I3   (ออกจากโหนด A)
-
-   สมการ:  I = I1 + I2 + I3
-```
-
-### ตัวอย่างโจทย์ 5 — ใช้ KCL หาค่า (แบบง่าย 2 สาขา)
-โจทย์: ที่โหนด A มีกระแส I_T ไหลเข้า แยกเป็น I1 (ผ่าน R1=330Ω) กับ I2 (ผ่าน R2=470Ω) ซึ่งขนานกัน E=25V
-
-```
-วิธีทำ:
-1) เขียนสมการ KCL:  I_T = I1 + I2
-2) R1 ขนาน R2 → V เท่ากับ E ทั้งคู่:
-   I1 = E/R1 = 25/330 ≈ 75.8 mA
-   I2 = E/R2 = 25/470 ≈ 53.2 mA
-3) รวมตาม KCL: I_T = 75.8+53.2 ≈ 129 mA
-4) เช็คด้วย R_T: R_T=(330×470)/800≈193.9Ω → I_T=25/193.9≈129 mA ✓
-```
-**สรุปใช้ตอนสอบ:** KCL = กระแสเข้าโหนด ต้องเท่ากับกระแสออกโหนดเสมอ (ใช้เช็คผลรวมกระแสสาขาที่ขนานกัน)
-
-### ตัวอย่างโจทย์ 6 — KCL แบบ 4 สาขา (ใกล้เคียงข้อสอบจริงที่สุด)
-*(เพิ่มใหม่ — จำลองจากรูปแบบใบงานที่ 4.5: มี 2 โหนด A, B และ 4 ตัวต้านทานขนานกันอยู่ตรงกลาง)*
-
-```
-โจทย์: E=25V, R1=330Ω, R2=470Ω, R3=2.2kΩ, R4=3.3kΩ
-       ทั้ง 4 ตัวขนานกันหมด ระหว่างโหนด A กับโหนด B
-
-        โหนด A
-   E──►●──┬────┬────┬────┐
-IT(เข้า)  │    │    │    │
-         R1   R2   R3   R4
-        330  470  2.2k 3.3k
-          │    │    │    │
-   ◄──●───┴────┴────┴────┘
-    โหนด B   IT(ออก, กลับเข้า E)
-      (I1)  (I2) (I3) (I4)
-```
-
-```
-วิธีทำ:
-ขั้น 1 — หา I แต่ละสาขา (ทุกตัวขนานกัน V=E=25V ทุกตัว):
-   I1 = E/R1 = 25/330  ≈ 75.76 mA
-   I2 = E/R2 = 25/470  ≈ 53.19 mA
-   I3 = E/R3 = 25/2200 ≈ 11.36 mA
-   I4 = E/R4 = 25/3300 ≈  7.58 mA
-
-ขั้น 2 — ใช้ KCL ที่โหนด A (เช็คว่ากระแสที่ไหลเข้า = ผลรวมที่แยกออก):
-   I_T(ที่จุด A) = I1 + I2 + I3 + I4
-                 = 75.76+53.19+11.36+7.58 ≈ 147.9 mA
-
-ขั้น 3 — ใช้ KCL ที่โหนด B (กระแสทุกสายไหลกลับมารวมกันใหม่):
-   I_T(ที่จุด B) = I1 + I2 + I3 + I4 ≈ 147.9 mA
-   → ต้องได้ค่า "เท่ากับที่จุด A เป๊ะ" เพราะเป็นวงจรเดียวกัน (เช็คคำตอบข้อสอบได้ตรงนี้)
-
-ขั้น 4 — เช็คไขว้ด้วยวิธี R_T (ต้องได้คำตอบตรงกัน):
-   1/R_T = 1/330+1/470+1/2200+1/3300 → R_T ≈ 169.1 Ω
-   I_T = E/R_T = 25/169.1 ≈ 147.8 mA ✓ ตรงกับขั้น 2-3 (ต่างกันนิดหน่อยเพราะปัดเศษ)
-```
-**จุดสำคัญที่ข้อสอบชอบออก:** โจทย์แบบนี้มักถามแค่บางสาขา (เช่น "หา I3 กับ I4") — วิธีลัดคือ **ไม่ต้องหา R_T ทั้งวงจรก็ได้** ถ้ารู้ว่า R นั้นขนานกับ E ตรงๆ (V=E) ใช้ I=E/R หาทีละตัวได้เลย เร็วกว่าการหา R_T มาก
-
----
-
-## 8. เช็คลิสต์ทำโจทย์ในห้องสอบ (ทำตามลำดับนี้)
-
-1. **วาดวงจรใหม่แบบง่าย** — ระบุว่าอะไรอนุกรม อะไรขนาน (ใช้เทคนิคจากหัวข้อ 0: ลากเส้นดูว่าจุดไหนเป็น node เดียวกัน)
-2. **ถ้าเป็นวงจรผสม → ยุบวงจรขนานให้เหลือ R ตัวเดียวก่อนเสมอ** (จากในสุดไปนอกสุด)
-3. หา R_T ทั้งวงจร
-4. หา I_T = E / R_T
-5. หา V หรือ I ของแต่ละตัว:
-   - รู้ I ของตัวนั้น → ใช้ **V = IR**
-   - รู้ R_T ทั้งวงจร → ใช้ **ตัวหารแรงดัน** Vn = E×(Rn/R_T)
-   - รู้ V ตกคร่อม → ใช้ **I = V/R**
-   - รู้ I_T และ R_T ของวงจรขนาน → ใช้ **ตัวหารกระแส** In = I_T×(R_T/Rn)
-6. **เช็คคำตอบเสมอ:**
-   - KVL: ผลรวม V ตกคร่อมทุกตัวในลูป = E
-   - KCL: ผลรวม I สาขาที่แยกจากโหนดเดียวกัน = I_T
-7. *(เพิ่มใหม่)* **ถ้าเวลาน้อย / โจทย์ถามแค่บางตัว** — เช็คก่อนว่าตัวที่ถามนั้น "ขนานกับแหล่งจ่ายตรงๆ" หรือ "อนุกรมอยู่ในเส้นหลัก" หรือไม่ ถ้าใช่ ใช้ I=E/R หรือ I=I_T ตรงๆ ได้เลย ไม่ต้องยุบทั้งวงจรก็ได้ ประหยัดเวลา
+1. คำสั่งทั้งหมดที่ใช้ (ตามลำดับด้านบน)
+2. ผลลัพธ์การรัน `python main.py` → `True` / `False`
+3. ผลลัพธ์ `git log --graph --oneline --all` ที่แสดงกราฟ merge ครบทั้ง 3 feature branch เข้า `main`
