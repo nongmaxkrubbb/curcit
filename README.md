@@ -1,244 +1,285 @@
-# การทำงานร่วมกันด้วย Git และ Branching — ระบบจัดการพนักงาน (employee-system)
+# วิธีทำการบ้าน FDDC-HW1
+## เรื่อง Number Systems (ระบบจำนวน)
 
-โจทย์นี้ให้ฝึกใช้ Git แบบแยก Branch ต่อฟีเจอร์ (Feature Branch Workflow) แล้ว merge กลับเข้า `main` โดยแต่ละฟีเจอร์คือฟังก์ชัน Python หนึ่งตัว ด้านล่างคือขั้นตอนทั้งหมดตั้งแต่สร้าง repo จนถึงตรวจผลลัพธ์
-
----
-
-## 1. สร้าง Repository
-
-```bash
-mkdir employee-system
-cd employee-system
-git init
-echo "# employee-system" > README.md
-git add README.md
-git commit -m "initial commit: setup repo and readme"
-```
-
-จุดนี้จะได้ commit แรกบน branch `main` (ตรงกับ `1958cc2 initial commit: setup repo and readme` ใน log ตัวอย่าง)
+เอกสารตัวอย่างวิธีทำ 4 หัวข้อ โดยอ้างอิงหลักการจาก AppendixIv1.pdf
 
 ---
 
-## 2. สร้างและทำงานใน Branch แต่ละฟีเจอร์
+## 1. การบวกเลขฐานสอง (Binary Number)
 
-โจทย์กำหนดให้มี 3 ฟีเจอร์ แยกคนละไฟล์ คนละ branch:
+**โจทย์**
 
-| Branch | ไฟล์ | หน้าที่ |
-|---|---|---|
-| `feature/add_employee` | `add_employee.py` | เพิ่มพนักงาน |
-| `feature/remove_employee` | `remove_employee.py` | ลบพนักงาน |
-| `feature/search_employee` | `search_employee.py` | ค้นหาพนักงาน |
+$$
+143_{10}+517_8=?
+$$
 
-### 2.1 feature/add_employee
+### วิธีทำ
 
-```bash
-git checkout -b feature/add_employee
-```
+**ขั้นตอนที่ 1 แปลงเลขฐานแปดเป็นฐานสิบ**
 
-สร้างไฟล์ `add_employee.py`:
+$$
+517_8
+$$
 
-```python
-# add_employee.py
-def add_employee(employees, name):
-    employees.append(name)
-    return employees
-```
+$$
+=(5\times8^2)+(1\times8^1)+(7\times8^0)
+$$
 
-commit ด้วยข้อความตาม convention (`feat: ...`):
+$$
+=(5\times64)+(1\times8)+(7\times1)
+$$
 
-```bash
-git add add_employee.py
-git commit -m "feat: add add_employee functionality"
-```
+$$
+=320+8+7
+$$
 
-กลับไป merge เข้า `main`:
+$$
+=335_{10}
+$$
 
-```bash
-git checkout main
-git merge feature/add_employee
-```
+**ขั้นตอนที่ 2 นำเลขฐานสิบมาบวกกัน**
 
-### 2.2 feature/remove_employee
+$$
+143+335=478_{10}
+$$
 
-```bash
-git checkout -b feature/remove_employee
-```
+**ขั้นตอนที่ 3 แปลงเลขฐานสิบเป็นฐานสอง โดยการหารด้วย 2**
 
-สร้างไฟล์ `remove_employee.py`:
+| การหาร | ผลหาร | เศษ |
+|---|---:|---:|
+| 478 ÷ 2 | 239 | 0 |
+| 239 ÷ 2 | 119 | 1 |
+| 119 ÷ 2 | 59 | 1 |
+| 59 ÷ 2 | 29 | 1 |
+| 29 ÷ 2 | 14 | 1 |
+| 14 ÷ 2 | 7 | 0 |
+| 7 ÷ 2 | 3 | 1 |
+| 3 ÷ 2 | 1 | 1 |
+| 1 ÷ 2 | 0 | 1 |
 
-```python
-# remove_employee.py
-def remove_employee(employees, name):
-    if name in employees:
-        employees.remove(name)
-    return employees
-```
+อ่านเศษจากล่างขึ้นบน
 
-commit และ merge:
+$$
+478_{10}=111011110_2
+$$
 
-```bash
-git add remove_employee.py
-git commit -m "feat: add remove_employee functionality"
-git checkout main
-git merge feature/remove_employee
-```
+**ตอบ**
 
-### 2.3 feature/search_employee
-
-```bash
-git checkout -b feature/search_employee
-```
-
-สร้างไฟล์ `search_employee.py`:
-
-```python
-# search_employee.py
-def search_employee(employees, name):
-    return name in employees
-```
-
-commit และ merge:
-
-```bash
-git add search_employee.py
-git commit -m "feat: add search_employee functionality"
-git checkout main
-git merge feature/search_employee
-```
-
-> **หลักการ commit message**: ใช้ convention รูปแบบ `feat: <อธิบายสั้น ๆ ว่าเพิ่มอะไร>` เพื่อให้ดูจาก log แล้วเข้าใจได้ทันทีว่าแต่ละ commit ทำอะไร โดยไม่ต้องเปิดโค้ดดู
+$$
+\boxed{111011110_2}
+$$
 
 ---
 
-## 3. สร้าง main.py รวมทุกฟังก์ชัน
+## 2. การบวกเลขฐานแปด (Octal Number)
 
-หลัง merge ครบทั้ง 3 branch เข้ามาที่ `main` แล้ว ให้สร้างไฟล์ `main.py` ที่ import ฟังก์ชันจากแต่ละไฟล์มาทดสอบใช้งานจริง:
+**โจทย์**
 
-```python
-# main.py
-from add_employee import add_employee
-from remove_employee import remove_employee
-from search_employee import search_employee
+$$
+143_{10}+517_{16}=?
+$$
 
-employees = []
-employees = add_employee(employees, "Alice")
-employees = add_employee(employees, "Bob")
-employees = remove_employee(employees, "Alice")
+### วิธีทำ
 
-print(search_employee(employees, "Bob"))    # Output: True
-print(search_employee(employees, "Alice"))  # Output: False
-```
+**ขั้นตอนที่ 1 แปลงเลขฐานสิบหกเป็นฐานสิบ**
 
-commit ไฟล์นี้บน `main` เลย (ไม่ต้องแยก branch เพราะเป็นไฟล์รวมผลลัพธ์):
+$$
+517_{16}
+$$
 
-```bash
-git add main.py
-git commit -m "feat: add main functionality"
-```
+$$
+=(5\times16^2)+(1\times16^1)+(7\times16^0)
+$$
 
----
+$$
+=(5\times256)+(1\times16)+(7\times1)
+$$
 
-## 4. รันและตรวจผลลัพธ์
+$$
+=1280+16+7
+$$
 
-```bash
-python main.py
-```
+$$
+=1303_{10}
+$$
 
-ผลลัพธ์ที่ควรได้:
+**ขั้นตอนที่ 2 นำเลขฐานสิบมาบวกกัน**
 
-```
-True
-False
-```
+$$
+143+1303=1446_{10}
+$$
 
-**อธิบายว่าทำไมได้ผลนี้:**
-- `add_employee` เพิ่ม "Alice" แล้ว "Bob" เข้า list → `["Alice", "Bob"]`
-- `remove_employee` ลบ "Alice" ออก → เหลือ `["Bob"]`
-- `search_employee(employees, "Bob")` → `"Bob"` อยู่ใน list → `True`
-- `search_employee(employees, "Alice")` → `"Alice"` ถูกลบไปแล้ว ไม่อยู่ใน list → `False`
+**ขั้นตอนที่ 3 แปลงเลขฐานสิบเป็นฐานแปด โดยการหารด้วย 8**
 
----
+| การหาร | ผลหาร | เศษ |
+|---|---:|---:|
+| 1446 ÷ 8 | 180 | 6 |
+| 180 ÷ 8 | 22 | 4 |
+| 22 ÷ 8 | 2 | 6 |
+| 2 ÷ 8 | 0 | 2 |
 
-## 5. ตรวจสอบประวัติด้วย git log --graph
+อ่านเศษจากล่างขึ้นบน
 
-```bash
-git log --graph --oneline --all
-```
+$$
+1446_{10}=2646_8
+$$
 
-ผลลัพธ์ที่ควรได้ (รูปแบบเดียวกับตัวอย่างในโจทย์):
+**ตอบ**
 
-```
-* 0f942c8 (HEAD -> main) feat: add main functionality
-*   2587fe Merge branch 'feature/search_employee'
-|\
-| * 251f8de (feature/search_employee) feat: add search_employee functionality
-|/
-*   6654b7f Merge branch 'feature/remove_employee'
-|\
-| * 1c985a1 (feature/remove_employee) feat: add remove_employee functionality
-|/
-*   f1c76c7 Merge branch 'feature/add_employee'
-|\
-| * e26fd8b (feature/add_employee) feat: add add_employee functionality
-|/
-* 1958cc2 initial commit: setup repo and readme
-```
-
-**อ่านกราฟนี้ยังไง:**
-- แต่ละ `*` คือ 1 commit
-- เส้นที่แตกออกไปด้านข้าง (`|\` ... `|/`) คือช่วงที่ branch แยกออกจาก `main` แล้ว merge กลับเข้ามา
-- ลำดับจากล่างขึ้นบน = ลำดับเวลา: initial commit → merge add_employee → merge remove_employee → merge search_employee → เพิ่ม main.py
+$$
+\boxed{2646_8}
+$$
 
 ---
 
-## 6. สรุปคำสั่งทั้งหมด (เรียงตามลำดับ)
+## 3. การลบเลขฐานสิบ (Decimal Number)
 
-```bash
-# 1) สร้าง repo
-mkdir employee-system && cd employee-system
-git init
-echo "# employee-system" > README.md
-git add README.md
-git commit -m "initial commit: setup repo and readme"
+**โจทย์**
 
-# 2) feature/add_employee
-git checkout -b feature/add_employee
-# สร้าง add_employee.py แล้ว
-git add add_employee.py
-git commit -m "feat: add add_employee functionality"
-git checkout main
-git merge feature/add_employee
+$$
+143_{10}-517_8=?
+$$
 
-# 3) feature/remove_employee
-git checkout -b feature/remove_employee
-# สร้าง remove_employee.py แล้ว
-git add remove_employee.py
-git commit -m "feat: add remove_employee functionality"
-git checkout main
-git merge feature/remove_employee
+### วิธีทำ
 
-# 4) feature/search_employee
-git checkout -b feature/search_employee
-# สร้าง search_employee.py แล้ว
-git add search_employee.py
-git commit -m "feat: add search_employee functionality"
-git checkout main
-git merge feature/search_employee
+**ขั้นตอนที่ 1 แปลงเลขฐานแปดเป็นฐานสิบ**
 
-# 5) main.py
-# สร้าง main.py แล้ว
-git add main.py
-git commit -m "feat: add main functionality"
+$$
+517_8
+$$
 
-# 6) ตรวจผลลัพธ์
-python main.py
-git log --graph --oneline --all
-```
+$$
+=(5\times8^2)+(1\times8^1)+(7\times8^0)
+$$
+
+$$
+=(5\times64)+(1\times8)+(7\times1)
+$$
+
+$$
+=320+8+7
+$$
+
+$$
+=335_{10}
+$$
+
+**ขั้นตอนที่ 2 นำเลขฐานสิบมาลบกัน**
+
+$$
+143-335
+$$
+
+เนื่องจาก 143 มีค่าน้อยกว่า 335 จึงต้องใส่เครื่องหมายลบ
+
+$$
+=-(335-143)
+$$
+
+$$
+=-192
+$$
+
+**ตอบ**
+
+$$
+\boxed{-192_{10}}
+$$
 
 ---
 
-## สิ่งที่ต้องส่ง (ตามโจทย์)
+## 4. การลบเลขฐานสิบหก (Hexadecimal Number)
 
-1. คำสั่งทั้งหมดที่ใช้ (ตามลำดับด้านบน)
-2. ผลลัพธ์การรัน `python main.py` → `True` / `False`
-3. ผลลัพธ์ `git log --graph --oneline --all` ที่แสดงกราฟ merge ครบทั้ง 3 feature branch เข้า `main`
+**โจทย์**
+
+$$
+143_{10}-517_{16}=?
+$$
+
+### วิธีทำ
+
+**ขั้นตอนที่ 1 แปลงเลขฐานสิบหกเป็นฐานสิบ**
+
+$$
+517_{16}
+$$
+
+$$
+=(5\times16^2)+(1\times16^1)+(7\times16^0)
+$$
+
+$$
+=(5\times256)+(1\times16)+(7\times1)
+$$
+
+$$
+=1280+16+7
+$$
+
+$$
+=1303_{10}
+$$
+
+**ขั้นตอนที่ 2 นำเลขฐานสิบมาลบกัน**
+
+$$
+143-1303
+$$
+
+เนื่องจาก 143 มีค่าน้อยกว่า 1303 จึงใส่เครื่องหมายลบ
+
+$$
+=-(1303-143)
+$$
+
+$$
+=-1160
+$$
+
+**ขั้นตอนที่ 3 แปลงเลข 1160 เป็นฐานสิบหก โดยการหารด้วย 16**
+
+| การหาร | ผลหาร | เศษ |
+|---|---:|---:|
+| 1160 ÷ 16 | 72 | 8 |
+| 72 ÷ 16 | 4 | 8 |
+| 4 ÷ 16 | 0 | 4 |
+
+อ่านเศษจากล่างขึ้นบน
+
+$$
+1160_{10}=488_{16}
+$$
+
+**ขั้นตอนที่ 4 ใส่เครื่องหมายลบ**
+
+เนื่องจากผลลัพธ์เดิมเป็นจำนวนลบ จึงใส่เครื่องหมายลบไว้ข้างหน้า
+
+**ตอบ**
+
+$$
+\boxed{-488_{16}}
+$$
+
+---
+
+## สรุปคำตอบ
+
+| หัวข้อ | คำตอบ |
+|---|---|
+| 1. บวกเลขฐานสอง | $111011110_2$ |
+| 2. บวกเลขฐานแปด | $2646_8$ |
+| 3. ลบเลขฐานสิบ | $-192_{10}$ |
+| 4. ลบเลขฐานสิบหก | $-488_{16}$ |
+
+---
+
+## หลักการจำ
+
+1. การแปลงฐานแปดเป็นฐานสิบ ใช้การคูณด้วยกำลังของ 8
+2. การแปลงฐานสิบหกเป็นฐานสิบ ใช้การคูณด้วยกำลังของ 16
+3. การแปลงฐานสิบเป็นฐานสอง ใช้วิธีหารด้วย 2
+4. การแปลงฐานสิบเป็นฐานแปด ใช้วิธีหารด้วย 8
+5. การแปลงฐานสิบเป็นฐานสิบหก ใช้วิธีหารด้วย 16
+6. การแปลงฐานด้วยวิธีหาร ให้อ่านเศษจากล่างขึ้นบน
+
+**หมายเหตุ:** ตัวอย่างทั้ง 4 ข้อใช้เป็นแนวทางในการทำโจทย์ข้ออื่น ๆ ในใบงาน FDDC-HW1
